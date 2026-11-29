@@ -2,6 +2,11 @@
 
 An AI-driven investment analysis system using a Multi-Agent architecture to simulate hedge fund decision-making. This project leverages Large Language Models (LLMs) to process macroeconomic, fundamental, and sentiment data.
 
+## Project demo
+
+**Demo video:** [https://youtu.be/i1_R_baoWvY](https://youtu.be/i1_R_baoWvY)
+
+
 ## Project Structure
 
 For the system to work correctly, maintain the following directory structure:
