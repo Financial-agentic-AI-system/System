@@ -90,7 +90,7 @@ def test_set_result_then_get_result_roundtrip():
 def test_set_meta_then_get_meta_roundtrip():
     meta = TaskMeta(
         ticker="AAPL",
-        horizon="1W",
+        horizon="1Y",
         as_of_date=date(2025, 12, 30),
         model_version="m",
         created_at=datetime(2026, 1, 1, tzinfo=timezone.utc),

@@ -64,7 +64,7 @@ The same can be done through the API:
 ```bash
 curl -X POST http://localhost:8000/api/v1/predict/start \
   -H "Content-Type: application/json" \
-  -d '{"ticker": "AAPL", "horizon": "1W", "as_of_date": "2026-01-15"}'
+  -d '{"ticker": "AAPL", "horizon": "1Y", "as_of_date": "2026-01-15"}'
 curl http://localhost:8000/api/v1/predict/result/<task_id>
 ```
 

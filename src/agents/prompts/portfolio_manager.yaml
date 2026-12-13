@@ -20,9 +20,9 @@ initial_prompt: |
   {vol_span} sessions, scaled to the horizon):
   - BUY: you expect the price to rise by more than {band_pct} at some point
     within the horizon.
-  - SELL: you expect the price to fall by more than {band_pct} at some point
+  - SELL: you expect the price to fall by more than {sell_move} at some point
     within the horizon.
-  - HOLD: you expect the price to stay within +/-{band_pct} of today's price
+  - HOLD: you expect the price to stay within {hold_range} of today's price
     for the whole horizon.
 
   Synthesize a single investment opinion. First list the arguments (grounded
@@ -85,9 +85,9 @@ revision_prompt: |
   {vol_span} sessions, scaled to the horizon):
   - BUY: you expect the price to rise by more than {band_pct} at some point
     within the horizon.
-  - SELL: you expect the price to fall by more than {band_pct} at some point
+  - SELL: you expect the price to fall by more than {sell_move} at some point
     within the horizon.
-  - HOLD: you expect the price to stay within +/-{band_pct} of today's price
+  - HOLD: you expect the price to stay within {hold_range} of today's price
     for the whole horizon.
 
   Revise your opinion in light of the Critic's feedback and the (possibly

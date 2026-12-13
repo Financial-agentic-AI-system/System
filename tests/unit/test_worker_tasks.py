@@ -23,7 +23,7 @@ def test_run_debate_happy_path_writes_status_result_history_and_log(fake_llm, ca
     caplog.set_level(logging.INFO, logger="src.worker.tasks")
     fake_llm(critic_agrees_after=0)
 
-    result = tasks.execute_debate("AAPL", "1W", AS_OF, task_id="t1")
+    result = tasks.execute_debate("AAPL", "1Y", AS_OF, task_id="t1")
 
     assert result.direction == "BUY"
     assert result.rounds_used == 1
@@ -42,15 +42,15 @@ def test_run_debate_happy_path_writes_status_result_history_and_log(fake_llm, ca
     assert [h.node for h in history[3:]] == ["pm_synthesize", "critic", "finalize"]
     assert all(h.round_number == 1 for h in history)
 
-    assert "debate t1 AAPL 1W as of 2025-12-30 started" in caplog.text
-    assert "debate t1 AAPL 1W as of 2025-12-30 done: BUY, confidence 60%" in caplog.text
+    assert "debate t1 AAPL 1Y as of 2025-12-30 started" in caplog.text
+    assert "debate t1 AAPL 1Y as of 2025-12-30 done: BUY, confidence 60%" in caplog.text
     assert "LLM call(s)" in caplog.text
 
 
 def test_run_debate_partial_reask_tags_round_2_entries(fake_llm):
     fake_llm(critic_agrees_after=1, selected_agents=["macro"])
 
-    result = tasks.execute_debate("AAPL", "1W", AS_OF, task_id="t1")
+    result = tasks.execute_debate("AAPL", "1Y", AS_OF, task_id="t1")
 
     assert result.rounds_used == 2
 
@@ -74,7 +74,7 @@ def test_run_debate_marks_failed_on_exception_and_preserves_partial_history(fake
     fake_llm(critic_agrees_after=0, fail_on=("CriticFeedback", 1))
 
     with pytest.raises(RuntimeError):
-        tasks.execute_debate("AAPL", "1W", AS_OF, task_id="t1")
+        tasks.execute_debate("AAPL", "1Y", AS_OF, task_id="t1")
 
     status = debate_cache.get_status("t1")
     assert status.status == "FAILED"
@@ -91,7 +91,7 @@ def test_run_debate_marks_failed_on_exception_and_preserves_partial_history(fake
 def test_run_debate_task_wraps_correctly(fake_llm):
     fake_llm(critic_agrees_after=0)
 
-    async_result = tasks.run_debate.apply(args=["AAPL", "1W", AS_OF])
+    async_result = tasks.run_debate.apply(args=["AAPL", "1Y", AS_OF])
 
     assert async_result.successful()
     assert async_result.result["direction"] == "BUY"
@@ -113,6 +113,6 @@ def test_run_debate_task_accepts_iso_string_date(monkeypatch):
 
     monkeypatch.setattr(tasks, "execute_debate", fake_run)
 
-    tasks.run_debate.apply(args=["AAPL", "1W", "2025-12-30"])
+    tasks.run_debate.apply(args=["AAPL", "1Y", "2025-12-30"])
 
     assert seen["as_of_date"] == AS_OF

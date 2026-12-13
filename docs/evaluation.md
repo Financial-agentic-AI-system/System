@@ -181,12 +181,17 @@ Machine Learning*, ch. 3), checked on daily closes after `as_of`:
   close on or before `as_of`. The first barrier touched within the horizon
   decides: upper → `BUY`, lower → `SELL`.
 - **Vertical barrier** at the end of the horizon (`n` trading sessions after
-  `as_of`: 5 for 1W, 21 for 1M, 63 for 3M). Neither horizontal barrier touched
+  `as_of`: 21 for 1M, 63 for 3M, 252 for 1Y). Neither horizontal barrier touched
   → `HOLD`.
 - **Barrier width:** `sigma_h = ewm_std(daily returns, span 100) * sqrt(n)`,
   computed from the last 250 sessions up to `as_of` (the EWM weights of older
   sessions are negligible). The `sqrt(n)` scaling assumes independent daily
   returns, so the std of an `n`-day return is `sqrt(n)` times the daily one.
+- **Floor of the lower barrier:** `max(p0 * (1 - k * sigma_h), $1)`, the minimum
+  price US exchanges require. It only matters when `k * sigma_h` gets close to
+  100% (very volatile stocks at 1Y; SELL then means a fall of about 95-98%). This
+  is our own rule, not part of the method: López de Prado's barriers use unscaled
+  daily volatility.
 - **`k`** is the number of standard deviations. The main result uses `k = 1`;
   `labels` and `metrics` accept several values to show how the conclusion
   depends on it.
@@ -203,6 +208,11 @@ samples** for horizon 1M (`scripts/evaluation/samples.py`). A sample gets no
 label, and is listed as skipped with a reason, when there is no price on or before
 `as_of`, the horizon runs past the available prices, or there is too little
 history to estimate the volatility.
+
+Horizon 1Y is available in the application but is **not evaluated**: with prices
+up to 2026-09-30 only 8 of the 19 dates have a full year of prices after them,
+and those years overlap almost entirely. `evaluate labels` therefore accepts only
+1M and 3M, and no result of the thesis says anything about the quality of 1Y calls.
 
 Samples of one ticker within the same quarter share the same fundamentals and
 overlap in time, so they are correlated: 190 debates are fewer than 190

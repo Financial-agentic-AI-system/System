@@ -21,8 +21,10 @@ from src.agents.tools import SEARCH_ARTICLES_TOOL, extract_queries
 from src.agents.volatility import (
     HISTORY_SESSIONS,
     HORIZON_LONG,
+    MIN_PRICE,
     VOL_SPAN,
     horizon_sigma,
+    lower_barrier,
 )
 from src.db.models import ArticleSummary, Fundamentals, MacroSeries, StockPrice
 from src.db.queries import (
@@ -332,6 +334,7 @@ def _label_definition(state: DebateState) -> dict:
     """Placeholders that tell the PM what BUY/HOLD/SELL mean for this stock.
 
     HOLD = the price stays within one standard deviation (see volatility.py).
+    The SELL side is cut off at MIN_PRICE, the same way as in the labels.
     """
     with get_session() as session:
         prices = fetch_prices(
@@ -341,9 +344,16 @@ def _label_definition(state: DebateState) -> dict:
     closes_desc = [float(p.close) for p in prices[:HISTORY_SESSIONS]]
     sigma = horizon_sigma(closes_desc, state["horizon"])
     band = f"{sigma * 100:.1f}%" if sigma is not None else "its typical volatility"
+    sell_move, hold_range = band, f"+/-{band}"
+    if sigma is not None and lower_barrier(closes_desc[0], sigma) == MIN_PRICE:
+        fall = f"{(1 - MIN_PRICE / closes_desc[0]) * 100:.1f}%"
+        sell_move = f"{fall} (to below ${MIN_PRICE:g}, the exchange minimum)"
+        hold_range = f"-{fall} to +{band}"
     return dict(
         horizon_long=HORIZON_LONG[state["horizon"]],
         band_pct=band,
+        sell_move=sell_move,
+        hold_range=hold_range,
         vol_span=VOL_SPAN,
     )
 
