@@ -25,7 +25,7 @@ BACKTEST_END = date(2026, 6, 30)
 
 class PredictStartRequest(BaseModel):
     ticker: str = Field(pattern=r"^[A-Z0-9.\-]{1,16}$", examples=["TSLA"])
-    horizon: Horizon = Field(examples=["1Y"])
+    horizon: Horizon = Field(examples=["1M"])
     as_of_date: date = Field(
         description=(
             "Point-in-time anchor: agents only see data up to this date "

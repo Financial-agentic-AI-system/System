@@ -106,7 +106,7 @@ def test_debate_started_from_the_frontend_runs_and_reads_back(
     )
     _assert_lossless(Meta, _raw(f"{api}/meta"))
 
-    task_id = client.start("aapl", "1Y", AS_OF)
+    task_id = client.start("aapl", "1M", AS_OF)
     status = _wait_until_finished(client, task_id)
 
     assert status.status == "DONE", status.error
@@ -127,7 +127,7 @@ def test_debate_started_from_the_frontend_runs_and_reads_back(
     _assert_lossless(PredictResponse, _raw(f"{api}/predict/result/{task_id}"))
     assert (response.ticker, response.horizon, response.as_of_date) == (
         "AAPL",
-        "1Y",
+        "1M",
         AS_OF,
     )
     assert response.result.direction == "BUY"
@@ -142,11 +142,11 @@ def test_backend_errors_reach_the_frontend_as_api_errors(backend_url, load_price
     client = BackendClient(backend_url)
 
     with pytest.raises(ApiError, match="Unknown ticker 'ZZZ'") as unknown_ticker:
-        client.start("ZZZ", "1Y", AS_OF)
+        client.start("ZZZ", "1M", AS_OF)
     assert unknown_ticker.value.status_code == 422
 
     with pytest.raises(ApiError, match="as_of_date cannot be in the future"):
-        client.start("AAPL", "1Y", date(2999, 1, 1))
+        client.start("AAPL", "1M", date(2999, 1, 1))
 
     with pytest.raises(ApiError) as unknown_task:
         client.status("no-such-task")
