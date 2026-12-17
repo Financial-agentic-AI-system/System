@@ -66,7 +66,7 @@ def _seed(task_id: str = "t1") -> None:
         task_id,
         TaskMeta(
             ticker="AAPL",
-            horizon="1W",
+            horizon="1Y",
             as_of_date=date(2025, 12, 30),
             model_version="test-model",
             created_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
@@ -80,7 +80,7 @@ def _seed(task_id: str = "t1") -> None:
 def test_start_enqueues_task_and_returns_task_id(client, sent):
     resp = client.post(
         "/api/v1/predict/start",
-        json={"ticker": " aapl ", "horizon": "1W", "as_of_date": AS_OF},
+        json={"ticker": " aapl ", "horizon": "1Y", "as_of_date": AS_OF},
     )
 
     assert resp.status_code == 202
@@ -91,7 +91,7 @@ def test_start_enqueues_task_and_returns_task_id(client, sent):
     assert sent == [
         {
             "name": "src.worker.tasks.run_debate",
-            "args": ["AAPL", "1W", AS_OF],
+            "args": ["AAPL", "1Y", AS_OF],
             "task_id": task_id,
         }
     ]
@@ -99,7 +99,7 @@ def test_start_enqueues_task_and_returns_task_id(client, sent):
     meta = debate_cache.get_meta(task_id)
     assert (meta.ticker, meta.horizon, meta.as_of_date) == (
         "AAPL",
-        "1W",
+        "1Y",
         date(2025, 12, 30),
     )
 
@@ -108,13 +108,14 @@ def test_start_enqueues_task_and_returns_task_id(client, sent):
     "body",
     [
         {"ticker": "AAPL", "horizon": "2Y", "as_of_date": AS_OF},  # bad horizon
-        {"ticker": "", "horizon": "1W", "as_of_date": AS_OF},
-        {"ticker": "AA PL", "horizon": "1W", "as_of_date": AS_OF},
-        {"ticker": "AAPL", "horizon": "1W", "as_of_date": "not-a-date"},
-        {"ticker": "AAPL", "horizon": "1W"},  # as_of_date is required
+        {"ticker": "AAPL", "horizon": "1W", "as_of_date": AS_OF},  # removed horizon
+        {"ticker": "", "horizon": "1Y", "as_of_date": AS_OF},
+        {"ticker": "AA PL", "horizon": "1Y", "as_of_date": AS_OF},
+        {"ticker": "AAPL", "horizon": "1Y", "as_of_date": "not-a-date"},
+        {"ticker": "AAPL", "horizon": "1Y"},  # as_of_date is required
         {
             "ticker": "AAPL",
-            "horizon": "1W",
+            "horizon": "1Y",
             "as_of_date": (date.today() + timedelta(days=1)).isoformat(),
         },
     ],
@@ -128,7 +129,7 @@ def test_start_rejects_invalid_body(client, sent, body):
 def test_start_rejects_ticker_not_in_database(client, sent):
     resp = client.post(
         "/api/v1/predict/start",
-        json={"ticker": "ZZZ", "horizon": "1W", "as_of_date": AS_OF},
+        json={"ticker": "ZZZ", "horizon": "1Y", "as_of_date": AS_OF},
     )
 
     assert resp.status_code == 422
@@ -146,7 +147,7 @@ def test_start_returns_503_when_database_is_down(client, sent, monkeypatch):
     monkeypatch.setattr(predict, "fetch_tickers", boom)
     resp = client.post(
         "/api/v1/predict/start",
-        json={"ticker": "AAPL", "horizon": "1W", "as_of_date": AS_OF},
+        json={"ticker": "AAPL", "horizon": "1Y", "as_of_date": AS_OF},
     )
 
     assert resp.status_code == 503
@@ -162,7 +163,7 @@ def test_start_returns_503_and_marks_failed_when_broker_is_down(
     monkeypatch.setattr(predict.celery_app, "send_task", boom)
     resp = client.post(
         "/api/v1/predict/start",
-        json={"ticker": "AAPL", "horizon": "1W", "as_of_date": AS_OF},
+        json={"ticker": "AAPL", "horizon": "1Y", "as_of_date": AS_OF},
     )
 
     assert resp.status_code == 503
@@ -240,7 +241,7 @@ def test_result_while_running_has_no_result(client):
     assert body["finished_at"] is None
     assert (body["ticker"], body["horizon"], body["as_of_date"]) == (
         "AAPL",
-        "1W",
+        "1Y",
         "2025-12-30",
     )
 
@@ -361,7 +362,7 @@ def test_meta_exposes_backend_settings(client, monkeypatch, first, last, start, 
 
     assert resp.status_code == 200
     assert resp.json() == {
-        "horizons": ["1W", "1M", "3M"],
+        "horizons": ["1M", "3M", "1Y"],
         "backtest_start": start,
         "backtest_end": end,
         "max_rounds": MAX_ROUNDS,

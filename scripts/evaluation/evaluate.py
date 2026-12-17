@@ -192,7 +192,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("labels")
-    p.add_argument("--horizon", default="1M", choices=["1W", "1M", "3M"])
+    p.add_argument("--horizon", default="1M", choices=["1M", "3M"])
     p.add_argument("--start", default="2025-02-01")
     p.add_argument("--months", type=int, default=19)
     p.add_argument("--k", type=float, nargs="+", default=[1.0])

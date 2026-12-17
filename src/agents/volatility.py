@@ -18,16 +18,19 @@ import math
 from collections.abc import Sequence
 
 # Trading sessions per horizon, and how the horizon is spelled out in prompts.
-HORIZON_SESSIONS: dict[str, int] = {"1W": 5, "1M": 21, "3M": 63}
+HORIZON_SESSIONS: dict[str, int] = {"1M": 21, "3M": 63, "1Y": 252}
 HORIZON_LONG: dict[str, str] = {
-    "1W": "1 week (about 5 trading sessions)",
     "1M": "1 month (about 21 trading sessions)",
     "3M": "3 months (about 63 trading sessions)",
+    "1Y": "1 year (about 252 trading sessions)",
 }
 VOL_SPAN = 100  # EWM span, as in getDailyVol
 # EWM weights are never zero, so truncate far enough that the tail is negligible:
 # (1 - 2/(span+1)) ** 250 is < 1% of the total weight for span 100.
 HISTORY_SESSIONS = 250
+# Floor of the lower barrier: the minimum bid price US exchanges require. Without
+# it, a move of 100% or more (volatile stocks at 1Y) puts the barrier below zero.
+MIN_PRICE = 1.0
 
 
 def ewm_std(values_desc: Sequence[float], span: int) -> float:
@@ -58,3 +61,9 @@ def horizon_sigma(
         return None
     returns = [closes[i] / closes[i + 1] - 1 for i in range(len(closes) - 1)]
     return ewm_std(returns, span) * math.sqrt(HORIZON_SESSIONS[horizon])
+
+
+def lower_barrier(p0: float, move: float) -> float:
+    """Price at which a fall of `move` (a fraction) counts as SELL, at least
+    MIN_PRICE. Assumes p0 is above MIN_PRICE."""
+    return max(p0 * (1 - move), MIN_PRICE)

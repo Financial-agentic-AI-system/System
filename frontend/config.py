@@ -15,6 +15,6 @@ REQUEST_TIMEOUT_S = 10
 HEALTH_TIMEOUT_S = 3
 
 # Display labels for the horizon codes from GET /meta.
-HORIZONS = {"1W": "1 week", "1M": "1 month", "3M": "3 months"}
+HORIZONS = {"1M": "1 month", "3M": "3 months", "1Y": "1 year"}
 
 POLL_SECONDS = 2

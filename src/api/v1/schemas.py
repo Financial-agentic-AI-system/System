@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field, field_validator
 from src.agents.state import PredictResult
 from src.cache.schemas import DebateStatus, DebateStatusValue, HistoryEntry
 
-Horizon = Literal["1W", "1M", "3M"]
+Horizon = Literal["1M", "3M", "1Y"]
 HORIZONS: list[str] = list(get_args(Horizon))
 
 # Backtest window, docs/evaluation.md §3.3. START is the floor set by the
@@ -25,7 +25,7 @@ BACKTEST_END = date(2026, 6, 30)
 
 class PredictStartRequest(BaseModel):
     ticker: str = Field(pattern=r"^[A-Z0-9.\-]{1,16}$", examples=["TSLA"])
-    horizon: Horizon = Field(examples=["1W"])
+    horizon: Horizon = Field(examples=["1M"])
     as_of_date: date = Field(
         description=(
             "Point-in-time anchor: agents only see data up to this date "

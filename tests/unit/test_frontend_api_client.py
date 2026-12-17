@@ -63,12 +63,12 @@ def test_start_posts_contract_body(http):
     queue, calls = http
     queue.append(FakeResponse(202, {"task_id": "abc", "status": "PENDING"}))
 
-    assert _client().start("TSLA", "1W", date(2026, 1, 15)) == "abc"
+    assert _client().start("TSLA", "1Y", date(2026, 1, 15)) == "abc"
     method, url, kwargs = calls[0]
     assert (method, url) == ("POST", "http://api:8000/api/v1/predict/start")
     assert kwargs["json"] == {
         "ticker": "TSLA",
-        "horizon": "1W",
+        "horizon": "1Y",
         "as_of_date": "2026-01-15",
     }
 
@@ -102,7 +102,7 @@ def test_status_history_result_are_parsed(http):
             payload={
                 "task_id": "abc",
                 "ticker": "TSLA",
-                "horizon": "1W",
+                "horizon": "1Y",
                 "status": "DONE",
                 "as_of_date": "2026-01-15",
                 "model_version": "m",
@@ -154,7 +154,7 @@ def test_error_responses_become_readable_api_errors(http, response, expected):
     queue, _ = http
     queue.append(response)
     with pytest.raises(ApiError, match=expected):
-        _client().start("TSLA", "1W", date(2026, 1, 15))
+        _client().start("TSLA", "1Y", date(2026, 1, 15))
 
 
 def test_unexpected_shape_raises_api_error(http):
@@ -186,7 +186,7 @@ def test_meta(http):
     queue.append(
         FakeResponse(
             payload={
-                "horizons": ["1W", "1M"],
+                "horizons": ["1M", "1Y"],
                 "backtest_start": "2025-01-01",
                 "backtest_end": "2026-06-30",
                 "max_rounds": 3,
@@ -197,7 +197,7 @@ def test_meta(http):
     meta = _client().meta()
 
     assert calls[0][:2] == ("GET", "http://api:8000/api/v1/meta")
-    assert meta.horizons == ["1W", "1M"] and meta.max_rounds == 3
+    assert meta.horizons == ["1M", "1Y"] and meta.max_rounds == 3
     assert meta.backtest_end == date(2026, 6, 30)
 
 

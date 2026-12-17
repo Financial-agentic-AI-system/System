@@ -1,6 +1,7 @@
 """Ground-truth labels via the Triple Barrier Method (López de Prado, AFML ch. 3).
 
-Horizontal barriers sit at p0 * (1 +/- k * sigma_h), where sigma_h is the same
+Horizontal barriers sit at p0 * (1 +/- k * sigma_h), the lower one never below
+$1 (`lower_barrier`), where sigma_h is the same
 `horizon_sigma` the Portfolio Manager prompt quotes, so the model is judged by
 the rule it was told. The vertical barrier is the end of the horizon (n sessions
 after as_of): if neither horizontal barrier is touched, the label is HOLD.
@@ -23,6 +24,7 @@ from src.agents.volatility import (
     HORIZON_SESSIONS,
     VOL_SPAN,
     horizon_sigma,
+    lower_barrier,
 )
 from src.db.models import StockPrice
 
@@ -36,7 +38,7 @@ def triple_barrier(
     Returns (label, touch_date); touch_date is None for HOLD.
     """
     upper = p0 * (1 + k * sigma_h)
-    lower = p0 * (1 - k * sigma_h)
+    lower = lower_barrier(p0, k * sigma_h)
     for day, close in path:
         if close >= upper:
             return "BUY", day
@@ -99,7 +101,7 @@ def build_labels(
                     "p0": p0,
                     "sigma_h": sigma_h,
                     "upper": p0 * (1 + k * sigma_h),
-                    "lower": p0 * (1 - k * sigma_h),
+                    "lower": lower_barrier(p0, k * sigma_h),
                     "label": label,
                     "touch_date": touch.isoformat() if touch else None,
                     "ret_end": path[-1][1] / p0 - 1,  # final return, for reference

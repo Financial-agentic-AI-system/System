@@ -10,7 +10,7 @@ def test_render_prompt_substitutes_placeholders_and_defaults_to_system_prompt():
     kwargs = dict(
         ticker="TSLA",
         as_of_date="2025-01-01",
-        horizon="1W",
+        horizon="1Y",
         fundamentals_context="FUND_X",
         price_context="PRICE_Y",
     )

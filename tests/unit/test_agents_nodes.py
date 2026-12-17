@@ -158,9 +158,26 @@ def test_pm_synthesize_node_first_round_uses_initial_prompt_with_hold_band(
         "initial_prompt",
     )
     kwargs = calls[0]["kwargs"]
-    assert kwargs["horizon_long"].startswith("1 week")
+    assert kwargs["horizon_long"].startswith("1 year")
     assert kwargs["band_pct"].endswith("%")
+    assert kwargs["sell_move"] == kwargs["band_pct"]
+    assert kwargs["hold_range"] == f"+/-{kwargs['band_pct']}"
     assert kwargs["vol_span"] == 100
+
+
+def test_pm_is_told_that_the_sell_threshold_stops_at_one_dollar(
+    run_node, debate_state, monkeypatch
+):
+    """Daily moves of 10%: one sigma over a year is above 100%."""
+    rows = [SimpleNamespace(close=c) for c in [40.0, 44.0] * 60]
+    monkeypatch.setattr(nodes, "fetch_prices", lambda *a, **k: rows)
+
+    _, calls = run_node(nodes.pm_synthesize_node, debate_state(), OPINION)
+
+    kwargs = calls[0]["kwargs"]
+    assert float(kwargs["band_pct"].rstrip("%")) > 100
+    assert kwargs["sell_move"].startswith("97.5% (to below $1")  # 1 - 1/40
+    assert kwargs["hold_range"] == f"-97.5% to +{kwargs['band_pct']}"
 
 
 def test_pm_synthesize_node_later_round_uses_revision_prompt(run_node, debate_state):
@@ -238,10 +255,10 @@ def test_finalize_node_assembles_predict_result(debate_state):
 # volatility — the band shared by the PM prompt and the backtest labels
 # --------------------------------------------------------------------------- #
 def test_horizon_sigma_scales_with_sqrt_of_sessions():
-    one_week = horizon_sigma(CLOSES, "1W")
     one_month = horizon_sigma(CLOSES, "1M")
-    assert one_month / one_week == pytest.approx((21 / 5) ** 0.5)
-    assert horizon_sigma([100.0], "1W") is None
+    one_year = horizon_sigma(CLOSES, "1Y")
+    assert one_year / one_month == pytest.approx((252 / 21) ** 0.5)
+    assert horizon_sigma([100.0], "1Y") is None
 
 
 def test_ewm_std_matches_pandas():

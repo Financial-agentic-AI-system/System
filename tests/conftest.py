@@ -68,7 +68,7 @@ def debate_state():
     def make(**overrides) -> DebateState:
         state: DebateState = {
             "ticker": "AAPL",
-            "horizon": "1W",
+            "horizon": "1Y",
             "as_of_date": date(2025, 12, 30),
             "round_number": 1,
             "active_agents": ["financial", "sentiment", "macro"],
