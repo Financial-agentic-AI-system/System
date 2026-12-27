@@ -61,13 +61,17 @@ services:
       - ../datalake:/datalake:ro
       - ./.env:/app/.env
       # Google Application Default Credentials (`gcloud auth application-default login`)
-      - ${APPDATA}/gcloud:/root/.config/gcloud:ro
+      - ${GCP_CONFIG_DIR:-~/.config/gcloud}:/root/.config/gcloud:ro
     environment:
       - DATABASE_URL=postgresql://user:password@postgres:5432/mas_db
       - REDIS_URL=redis://redis:6379/0
     depends_on:
-      - backend
-      - redis
+      backend:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   frontend:
     build:
@@ -97,7 +101,7 @@ services:
       # datalake is deliberately NOT mounted: the debate reads only Postgres,
       # so raw files with post-as_of data have no reason to be in this container.
       - ../datalake/evaluation:/datalake/evaluation
-      - ${APPDATA}/gcloud:/root/.config/gcloud:ro
+      - ${GCP_CONFIG_DIR:-~/.config/gcloud}:/root/.config/gcloud:ro
     environment:
       - DATABASE_URL=postgresql://user:password@postgres:5432/mas_db
       - REDIS_URL=redis://redis:6379/0
