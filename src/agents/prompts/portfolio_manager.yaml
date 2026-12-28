@@ -14,16 +14,19 @@ initial_prompt: |
   Macro Agent:
   {macro_report}
 
-  Meaning of the labels (use exactly this definition). Over the horizon of
-  {horizon_long}, one standard deviation of this stock's price move is
-  {band_pct} (exponentially weighted volatility of daily returns, span
-  {vol_span} sessions, scaled to the horizon):
-  - BUY: you expect the price to rise by more than {band_pct} at some point
-    within the horizon.
-  - SELL: you expect the price to fall by more than {sell_move} at some point
-    within the horizon.
-  - HOLD: you expect the price to stay within {hold_range} of today's price
-    for the whole horizon.
+  Meaning of the labels (use this exact triple-barrier definition). Over the
+  horizon of {horizon_long}, let the upper barrier be +{band_pct} and the
+  lower barrier be -{band_pct} relative to today's price (scaled
+  exponentially weighted volatility of daily returns, span {vol_span}
+  sessions). The ground-truth label is determined by the FIRST barrier
+  touched (reached or crossed) within the horizon:
+  - BUY: the price reaches or exceeds +{band_pct} before reaching or
+    falling to -{band_pct} (or only the upper barrier is touched).
+  - SELL: the price reaches or falls to -{band_pct} before reaching or
+    exceeding +{band_pct} (or only the lower barrier is touched). A price
+    falling to $1 or below also counts as a SELL, to avoid labeling an
+    effectively worthless stock as HOLD.
+  - HOLD: neither barrier is reached or crossed within the horizon.
 
   Synthesize a single investment opinion. First list the arguments (grounded
   in the reports above) that bear on the decision, then a concise summary of
